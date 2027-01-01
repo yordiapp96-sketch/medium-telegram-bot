@@ -91,6 +91,8 @@ async def send_telegram_message(
         logger.warning("Telegram rate limit; sleeping %.1fs", retry_after)
         await asyncio.sleep(retry_after + 0.5)
         response = await client.post(url, json=payload)
+    if response.is_error:
+        logger.error("Telegram API error %s: %s", response.status_code, response.text)
     response.raise_for_status()
 
 

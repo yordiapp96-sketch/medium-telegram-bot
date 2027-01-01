@@ -1,0 +1,45 @@
+name: Medium RSS Telegram Notifier
+
+on:
+  schedule:
+    # Runs roughly every 5 minutes (GitHub may delay slightly during peak load).
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: medium-notifier
+  cancel-in-progress: false
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Check Medium feeds and send Telegram alerts
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID || '5430223473' }}
+        run: python notify_once.py
+
+      - name: Save seen posts state
+        run: |
+          if [ -n "$(git status --porcelain state/seen_posts.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add state/seen_posts.json
+            git commit -m "chore: update seen Medium posts [skip ci]"
+            git push
+          fi

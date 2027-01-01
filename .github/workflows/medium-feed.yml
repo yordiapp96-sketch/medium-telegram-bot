@@ -2,8 +2,10 @@ name: Medium RSS Telegram Notifier
 
 on:
   schedule:
-    # Runs roughly every 5 minutes (GitHub may delay slightly during peak load).
-    - cron: "*/5 * * * *"
+    # GitHub often skips/delays */5 crons and limits private repos to 2,000 free min/month.
+    # Every 30 minutes = ~1,440 min/month (free all month).
+    # For real-time (every 1-5 min), make the repo public or trigger workflow_dispatch via cron-job.org.
+    - cron: "*/30 * * * *"
   workflow_dispatch:
 
 permissions:
